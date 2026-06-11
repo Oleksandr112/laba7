@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Санаторій Затока - Вхід</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Вхід до системи</h1>
+        <hr>
+    </header>
+
+    <main>
+        <form id="loginForm" novalidate>
+            <p>
+                <label for="email">Email:</label><br>
+                <input type="text" id="email" name="email">
+            </p>
+            <p>
+                <label for="password">Пароль:</label><br>
+                <input type="password" id="password" name="password">
+            </p>
+            <button type="submit">Увійти</button>
+        </form>
+        <p id="loginMessage"></p>
+        <div id="loginSuccessBox">Ви успішно увійшли до системи.</div>
+
+        <p>Немає акаунта? <a href="register.html">Зареєструватися</a></p>
+        <p><a href="main.html">На головну</a></p>
+    </main>
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const loginMessage = document.getElementById("loginMessage");
+        const loginSuccessBox = document.getElementById("loginSuccessBox");
+
+        loginForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value.trim();
+
+ 
+            loginSuccessBox.style.display = "none";
+            loginSuccessBox.style.opacity = "0";
+
+            loginMessage.textContent = "";
+
+            if (email === "" || password === "") {
+
+                loginMessage.textContent = "Будь ласка, заповніть усі поля.";
+                loginMessage.style.color = "red";
+
+            } else if (!email.includes("@") || !email.includes(".")) {
+
+                loginMessage.textContent = "Введіть коректну електронну адресу.";
+                loginMessage.style.color = "red";
+
+            } else if (password.length < 6) {
+
+                loginMessage.textContent = "Пароль повинен містити щонайменше 6 символів.";
+                loginMessage.style.color = "red";
+
+            } else {
+
+                let users = JSON.parse(localStorage.getItem("users")) || [];
+
+                const foundUser = users.find(function (user) {
+                        return user.email === email &&
+                            user.password === password;
+                    });
+
+                if (!foundUser) {
+                    loginMessage.textContent ="Неправильний email або пароль.";
+                    loginMessage.style.color = "red";
+
+                } else {
+                    localStorage.setItem( "currentUser", JSON.stringify(foundUser)
+                    );
+
+                    loginSuccessBox.style.display = "block";
+                    setTimeout(function () {
+                        loginSuccessBox.style.opacity = "1";}, 50);
+
+
+                    setTimeout(function () {
+                        window.location.href = "profile.html";
+
+                    }, 1500);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Санаторій Затока - Головна</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Санаторій "Затока"</h1>
+        <nav>
+            <a href="main.html">Головна</a> |
+            <a href="services.html">Послуги</a> |
+            <a href="booking.html">Бронювання</a> |
+            <a href="contacts.html">Контакти</a> |
+            <span id="authBlock"></span> |
+            <a href="admin.html">Адмін-панель</a>
+        </nav>
+        <hr>
+    </header>
+
+    <main>
+        <section>
+            <h2>Про санаторій</h2>
+            <p>Санаторій "Затока" пропонує оздоровлення, проживання та лікувально-профілактичні процедури в спокійній природній зоні.</p>
+        </section>
+
+        <section>
+            <h2>Основні переваги</h2>
+            <ul>
+                <li>Комфортні номери різних категорій</li>
+                <li>Лікувальні та профілактичні процедури</li>
+                <li>Консультації лікарів</li>
+                <li>Трьохразове харчування</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Популярні програми</h2>
+            <article>
+                <h3>Оздоровчий курс "Антистрес"</h3>
+                <p>Тривалість: 7 днів</p>
+                <p>Включає консультацію лікаря, масаж та водні процедури.</p>
+            </article>
+            <hr>
+            <article>
+                <h3>Програма "Здорові суглоби"</h3>
+                <p>Тривалість: 10 днів</p>
+                <p>Включає лікувальну фізкультуру, грязелікування та фізіотерапію.</p>
+            </article>
+        </section>
+    </main>
+
+    <hr>
+    <footer>
+        <p>&copy; 2026 Санаторій "Затока"</p>
+    </footer>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem("currentUser")
+            );
+
+        const authBlock = document.getElementById("authBlock");
+        if (currentUser) {
+            authBlock.innerHTML =
+                `
+            <a href="profile.html">
+                ${currentUser.fullname}
+            </a>
+
+            |
+
+            <a href="#" id="logoutLink">
+                Вийти
+            </a>
+            `;
+
+            document.getElementById("logoutLink").addEventListener("click", function () {
+
+                        localStorage.removeItem("currentUser");
+                        window.location.reload();
+                    }
+                );
+
+        } else {
+
+            authBlock.innerHTML =
+                `
+            <a href="login.html">
+                Вхід
+            </a>
+            `;
+        }
+
+    </script>
+
+</body>
+</html>

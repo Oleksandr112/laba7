@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Санаторій Затока - Профіль</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Особистий кабінет</h1>
+        <nav>
+            <a href="main.html">Головна</a> |
+            <a href="booking.html">Бронювання</a> |
+            <a href="profile.html">Мій профіль</a> |
+            <a href="#" id="logoutBtn">Вийти</a>
+        </nav>
+        <hr>
+    </header>
+    <main>
+        <section>
+            <h2>Дані користувача</h2>
+            <p id="profileName"></p>
+            <p id="profileEmail"></p>
+        </section>
+        <section>
+            <h2>Мої бронювання</h2>
+            <table id="bookingsTable">
+                <tr>
+                    <th>№</th>
+                    <th>Дата заїзду</th>
+                    <th>Дата виїзду</th>
+                    <th>Програма</th>
+                    <th>Вартість</th>
+                </tr>
+            </table>
+        </section>
+    </main>
+    <hr>
+    <footer>
+        <p>&copy; 2026 Санаторій "Затока"</p>
+    </footer>
+
+    <script>
+    const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+
+    if (!currentUser) {
+        alert("Спочатку увійдіть у систему.");
+        window.location.href = "login.html";
+    }
+
+    document.getElementById("profileName").textContent = "ПІБ: " + currentUser.fullname;
+    document.getElementById("profileEmail").textContent = "Email: " + currentUser.email;
+    const bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+    const bookingsTable = document.getElementById("bookingsTable");
+
+        let number = 1;
+
+    bookings.forEach(function(booking) {
+        if (booking.userEmail === currentUser.email)
+        {
+            bookingsTable.innerHTML +=
+                `
+                <tr>
+                    <td>${number}</td>
+                    <td>${booking.arrival}</td>
+                    <td>${booking.departure}</td>
+                    <td>${booking.program}</td>
+                    <td>${booking.price}</td>
+                </tr>
+                `;
+
+            number++;
+        }
+    });
+
+
+    document.getElementById("logoutBtn").addEventListener("click",function() {
+
+                localStorage.removeItem("currentUser");
+                window.location.href ="main.html";});
+    </script>
+
+</body>
+</html>

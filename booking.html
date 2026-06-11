@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Санаторій Затока - Бронювання</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Бронювання путівки</h1>
+        <nav>
+            <a href="main.html">Головна</a> |
+            <a href="services.html">Послуги</a> |
+            <a href="booking.html">Бронювання</a> |
+            <a href="profile.html">Мій профіль</a>
+        </nav>
+        <hr>
+    </header>
+
+    <main>
+        <form id="bookingForm" novalidate>
+            <p>
+                <label for="fullname">ПІБ:</label><br>
+                <input type="text" id="fullname" name="fullname">
+            </p>
+
+            <p>
+                <label for="arrival">Дата заїзду:</label><br>
+                <input type="date" id="arrival" name="arrival">
+            </p>
+
+            <p>
+                <label for="departure">Дата виїзду:</label><br>
+                <input type="date" id="departure" name="departure">
+            </p>
+
+            <p>
+                <label for="room">Тип номера:</label><br>
+                <select id="room" name="room">
+                    <option value="standard">Стандартний</option>
+                    <option value="improved">Покращений</option>
+                    <option value="lux">Люкс</option>
+                </select>
+            </p>
+
+            <p>
+                <label for="program">Оздоровча програма:</label><br>
+                <select id="program" name="program">
+                    <option value="">Оберіть програму</option>
+                    <option value="antistress">Антистрес</option>
+                    <option value="joints">Здорові суглоби</option>
+                    <option value="respiratory">Дихальна система</option>
+                </select>
+            </p>
+
+            <p id="programHint"></p>
+
+            <div id="programInfoBox"></div>
+
+            <img id="programImage" src="" alt="Зображення програми">
+
+            <div id="priceBox"></div>
+
+            <p>
+                <label for="comment">Додаткова інформація:</label><br>
+                <textarea id="comment" name="comment" rows="5" cols="50"></textarea>
+            </p>
+
+            <button type="submit">Надіслати заявку</button>
+            <button type="reset">Очистити форму</button>
+        </form>
+
+        <p id="bookingMessage"></p>
+    </main>
+
+    <hr>
+    <footer>
+        <p>&copy; 2026 Санаторій "Затока"</p>
+    </footer>
+
+    <script>
+        const bookingForm = document.getElementById("bookingForm");
+        const bookingMessage = document.getElementById("bookingMessage");
+        const programSelect = document.getElementById("program");
+        const programHint = document.getElementById("programHint");
+        const programInfoBox = document.getElementById("programInfoBox");
+        const programImage = document.getElementById("programImage");
+        const roomSelect = document.getElementById("room");
+        const arrivalInput = document.getElementById("arrival");
+        const departureInput = document.getElementById("departure");
+        const priceBox = document.getElementById("priceBox");
+
+        const currentUser = JSON.parse(localStorage.getItem("currentUser")
+            );
+
+        if (!currentUser) {
+            alert("Для бронювання необхідно увійти в систему.");
+
+            window.location.href ="login.html";
+        }
+
+        document.getElementById("fullname").value = currentUser.fullname;
+
+        programSelect.addEventListener("change", function () {
+            let hintText = "";
+            let infoText = "";
+            let imagePath = "";
+
+            if (programSelect.value === "antistress") {
+                hintText = "Програма «Антистрес» включає масаж, водні процедури та консультацію лікаря.";
+                infoText = "Обрано програму «Антистрес».";
+                imagePath = "antistress.jpg";
+            } else if (programSelect.value === "joints") {
+                hintText = "Програма «Здорові суглоби» включає фізіотерапію, лікувальну фізкультуру та грязелікування.";
+                infoText = "Обрано програму «Здорові суглоби».";
+                imagePath = "joints.jpg";
+            } else if (programSelect.value === "respiratory") {
+                hintText = "Програма «Дихальна система» включає інгаляції, дихальні вправи та медичний супровід.";
+                infoText = "Обрано програму «Дихальна система».";
+                imagePath = "respiratory.jpg";
+            } else {
+                hintText = "";
+                infoText = "";
+                imagePath = "";
+            }
+
+            programHint.textContent = hintText;
+            programHint.style.color = "blue";
+
+            if (infoText !== "") {
+                programInfoBox.textContent = infoText;
+                programInfoBox.style.display = "block";
+                programInfoBox.style.opacity = "0";
+
+                setTimeout(function () {
+                    programInfoBox.style.opacity = "1";
+                }, 50);
+            } else {
+                programInfoBox.style.display = "none";
+                programInfoBox.style.opacity = "0";
+                programInfoBox.textContent = "";
+            }
+
+            if (imagePath !== "") {
+                programImage.src = imagePath;
+                programImage.style.display = "block";
+                programImage.style.opacity = "0";
+
+                setTimeout(function () {
+                    programImage.style.opacity = "1";
+                }, 50);
+            } else {
+                programImage.style.display = "none";
+                programImage.style.opacity = "0";
+                programImage.src = "";
+            }
+            calculatePrice();
+        });
+
+        function calculatePrice() {
+
+            const arrivalDate = new Date(arrivalInput.value);
+            const departureDate = new Date(departureInput.value);
+
+            let roomPrice = 0;
+            let programPrice = 0;
+
+
+            if (roomSelect.value === "standard") {
+                roomPrice = 1200;
+            } else if (roomSelect.value === "improved") {
+                roomPrice = 1800;
+            } else if (roomSelect.value === "lux") {
+                roomPrice = 2500;
+            }
+
+
+
+            if (programSelect.value === "antistress") {
+                programPrice = 3000;
+            } else if (programSelect.value === "joints") {
+                programPrice = 4500;
+            } else if (programSelect.value === "respiratory") {
+                programPrice = 4000;
+            }
+
+
+            const differenceMs = departureDate - arrivalDate;
+
+            const days = differenceMs / (1000 * 60 * 60 * 24);
+
+
+            if (days > 0 && programSelect.value !== "" &&
+                arrivalInput.value !== "" &&
+                departureInput.value !== "") {
+
+                const totalPrice = roomPrice * days + programPrice;
+
+                priceBox.textContent =
+                    "Кількість днів: " +
+                    days +
+                    ". Орієнтовна вартість путівки: " +
+                    totalPrice +
+                    " грн.";
+
+                priceBox.style.display = "block";
+                priceBox.style.opacity = "0";
+
+                setTimeout(function () {
+                    priceBox.style.opacity = "1";
+                }, 50);
+
+            } else {
+
+                priceBox.style.display = "none";
+                priceBox.style.opacity = "0";
+            }
+        }
+
+        roomSelect.addEventListener("change", calculatePrice);
+
+        arrivalInput.addEventListener("change", calculatePrice);
+
+        departureInput.addEventListener("change", calculatePrice);
+
+        bookingForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const fullname = document.getElementById("fullname").value.trim();
+            const arrival = document.getElementById("arrival").value.trim();
+            const departure = document.getElementById("departure").value.trim();
+            const program = document.getElementById("program").value;
+
+            if (fullname === "" || arrival === "" || departure === "" || program === "") {
+                bookingMessage.textContent = "Будь ласка, заповніть ПІБ, дату заїзду, кількість днів та оберіть програму.";
+                bookingMessage.style.color = "red";
+            } else if (new Date(departure) <= new Date(arrival)) {
+                bookingMessage.textContent = "Дата виїзду повинна бути пізніше дати заїзду.";
+                bookingMessage.style.color = "red";
+            } else {
+                let bookings = JSON.parse(localStorage.getItem("bookings")) || [];
+
+                const bookingData = {
+                    userEmail: currentUser.email,
+                    fullname: fullname,
+                    arrival: arrival,
+                    departure: departure,
+                    room: roomSelect.value,
+                    program: program,
+                    price: priceBox.textContent
+                };
+
+                bookings.push(bookingData);
+                localStorage.setItem("bookings", JSON.stringify(bookings));
+                bookingMessage.textContent = "Заявку успішно надіслано.";
+                bookingMessage.style.color = "green";
+            }
+        });
+    </script>
+</body>
+</html>

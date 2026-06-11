@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Санаторій Затока - Реєстрація</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Реєстрація користувача</h1>
+        <hr>
+    </header>
+    <main>
+        <form id="registerForm" novalidate>
+            <p>
+                <label for="fullname">
+                    ПІБ:
+                </label>
+                <br>
+                <input type="text"
+                       id="fullname">
+            </p>
+
+            <p>
+                <label for="email">
+                    Email:
+                </label>
+                <br>
+                <input type="text"
+                       id="email">
+            </p>
+
+            <p>
+                <label for="password">
+                    Пароль:
+                </label>
+                <br>
+                <input type="password"
+                       id="password">
+            </p>
+
+            <p>
+                <label for="confirmPassword">
+                    Повторіть пароль:
+                </label>
+                <br>
+                <input type="password"
+                       id="confirmPassword">
+            </p>
+
+
+            <button type="submit">
+                Зареєструватися
+            </button>
+        </form>
+
+        <p id="registerMessage"></p>
+        <p>
+            Вже маєте акаунт?
+            <a href="login.html">
+                Увійти
+            </a>
+        </p>
+
+        <p>
+            <a href="main.html">
+                На головну
+            </a>
+        </p>
+
+    </main>
+
+    <script>
+
+        const registerForm = document.getElementById("registerForm");
+        const registerMessage = document.getElementById("registerMessage");
+        registerForm.addEventListener("submit",function (event) {
+
+                event.preventDefault();
+                const fullname = document.getElementById("fullname").value.trim();
+                const email = document.getElementById("email").value.trim();
+                const password = document.getElementById("password").value.trim();
+                const confirmPassword = document.getElementById("confirmPassword").value.trim();
+
+                registerMessage.style.opacity ="1";
+
+                setTimeout(function () {
+
+                    if (fullname === "" || email === "" || password === "" || confirmPassword === "")
+                    {
+                        registerMessage.textContent = "Будь ласка, заповніть усі поля.";
+                        registerMessage.style.color = "red";
+
+                    }
+
+                    else if (!email.includes("@") || !email.includes("."))
+                    {
+                        registerMessage.textContent = "Введіть коректний email.";
+                        registerMessage.style.color = "red";
+                    }
+                    else if (password.length < 6)
+                    {
+                        registerMessage.textContent = "Пароль повинен містити щонайменше 6 символів.";
+                        registerMessage.style.color = "red";
+                    }
+                    else if (password !== confirmPassword)
+                    {
+                        registerMessage.textContent = "Паролі не співпадають.";
+                        registerMessage.style.color = "red";
+                    }
+                    else {
+                        let users = JSON.parse(localStorage.getItem("users")) || [];
+                        const existingUser = users.find(function (user)
+                        {
+                                    return (user.email === email);
+                                }
+                            );
+
+                        if (existingUser) {
+                            registerMessage.textContent = "Користувач з таким email вже існує.";
+                            registerMessage.style.color = "red";
+                        }
+                        else {const newUser = {
+                                id:users.length + 1,
+                                fullname:fullname,
+                                email:email,
+                                password:password
+                            };
+
+                            users.push(newUser);
+                            localStorage.setItem("users",JSON.stringify(users));
+                            localStorage.setItem("currentUser", JSON.stringify(newUser));
+
+                            registerMessage.textContent = "Реєстрація успішна.";
+                            registerMessage.style.color = "green";
+
+
+
+                            setTimeout(
+                                function () {
+                                    registerMessage.style.opacity = "0";
+                                },
+
+                                3000
+                            );
+
+                            setTimeout(
+                                function () {
+                                    window.location.href = "profile.html";
+
+                                }, 1000);
+
+                        }
+                    }
+
+                }, 100);
+            }
+        );
+
+    </script>
+
+</body>
+</html>
